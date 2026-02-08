@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Monthly Attendance Report</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root{ --primary:#2563eb; --dark:#1e293b; --light:#f4f6f9; --text:#334155; --success:#16a34a; --danger:#ef4444; }
+        *{ margin:0; padding:0; box-sizing:border-box; font-family:"Inter","Segoe UI",sans-serif; }
+        body{ background:linear-gradient(135deg,#eef2ff,#f8fafc); padding:30px; color:var(--text); min-height: 100vh; }
+        
+        .container{ max-width:1100px; margin:auto; background:#fff; padding:28px 30px; border-radius:22px; box-shadow:0 20px 40px rgba(0,0,0,.08); }
+        
+        .header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; flex-wrap:wrap; gap:12px; }
+        .header h2{ font-size:26px; color:var(--dark); letter-spacing: -0.5px; }
+        
+        .actions{ display:flex; gap:10px; flex-wrap:wrap; }
+        .btn{ padding:10px 18px; border-radius:10px; text-decoration:none; font-weight:600; color:#fff; background:var(--primary); transition:.2s; border:none; cursor:pointer; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+        .btn:hover{ opacity: 0.9; transform: translateY(-1px); }
+        .btn.gray{ background:#64748b; }
+        .btn.red{ background:var(--danger); }
+        .btn.green{ background:var(--success); }
+
+        .search-box{ display:flex; gap:12px; margin-bottom:25px; flex-wrap:wrap; background: var(--light); padding: 15px; border-radius: 15px; }
+        .search-box input{ padding:12px 14px; border-radius:10px; border:1px solid #cbd5e1; font-size:15px; flex: 1; min-width: 200px; outline: none; transition: 0.2s; }
+        .search-box input:focus{ border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        
+        .table-wrapper { overflow-x: auto; border-radius: 12px; border: 1px solid #e2e8f0; }
+        table{ width:100%; border-collapse:collapse; background: white; }
+        th{ background:#f8fafc; color:var(--dark); font-weight: 700; padding:15px; text-align:center; border-bottom:2px solid #e2e8f0; font-size: 13px; text-transform: uppercase; }
+        td{ padding:14px 15px; text-align:center; border-bottom:1px solid #e2e8f0; font-size: 14px; }
+        tr:last-child td { border-bottom: none; }
+        tr:nth-child(even){ background:#fcfdfe; }
+        tr:hover { background: #f1f5f9; }
+
+        .footer{ margin-top:25px; display:flex; justify-content:space-between; align-items: center; font-weight:600; color: var(--dark); padding-top: 15px; border-top: 1px solid #e2e8f0; }
+        .status-onsite { background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; font-style: normal; }
+        .time-in { color: var(--success); font-weight: 700; }
+        .time-out { color: var(--primary); font-weight: 700; }
+        .day-text { color: #64748b; font-weight: 500; text-transform: capitalize; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2 id="monthTitle">Monthly Attendance Report</h2>
+        <div class="actions">
+            <a href="admin.html" class="btn gray">⬅ Dashboard</a>
+            <button onclick="downloadCSV()" class="btn green">📑 CSV</button>
+            <button onclick="downloadPDF()" class="btn red">📄 Export PDF</button>
+        </div>
+    </div>
+
+    <div class="search-box">
+        <input type="month" id="monthSelect">
+        <input type="text" id="teacherSearch" placeholder="Search teacher name...">
+        <button onclick="loadReport()" class="btn">🔍 Generate Report</button>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Teacher</th>
+                    <th>Weekday</th>
+                    <th>Date</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                </tr>
+            </thead>
+            <tbody id="reportTable">
+                <tr><td colspan="5" style="padding: 40px; color: #94a3b8;">Loading report data...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer">
+        <span id="totalCount">Total Records: 0</span>
+        <span style="font-size: 12px; color: #94a3b8;">Generated on <span id="genDate"></span></span>
+    </div>
+</div>
+
+<script>
+    // Set default month to current
+    document.getElementById('monthSelect').value = new Date().toISOString().slice(0, 7);
+    document.getElementById('genDate').innerText = new Date().toLocaleDateString();
+
+    async function loadReport() {
+        const month = document.getElementById('monthSelect').value;
+        const teacher = document.getElementById('teacherSearch').value.trim();
+        const tbody = document.getElementById('reportTable');
+        
+        tbody.innerHTML = '<tr><td colspan="5" style="padding: 40px;">⏳ Processing request...</td></tr>';
+
+        try {
+            const response = await fetch(`/monthly-report?month=${month}&teacher=${encodeURIComponent(teacher)}`);
+            
+            if (response.status === 401) return window.location = 'login.html';
+            
+            const result = await response.json();
+            
+            // Format Display Title
+            const dateParts = month.split("-");
+            const dateObj = new Date(dateParts[0], dateParts[1] - 1);
+            const monthName = dateObj.toLocaleString('default', { month: 'long', year: 'numeric' });
+            
+            document.getElementById('monthTitle').innerText = `Report: ${monthName}`;
+            document.getElementById('totalCount').innerText = `Total Records: ${result.total || 0}`;
+
+            if (!result.data || result.data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="padding: 40px; color: #64748b;">No records found for this period.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            result.data.forEach(row => {
+                // Ensure weekday is visible and formatted
+                const dayDisplay = `<span class="day-text">${row.day_name || '---'}</span>`;
+                const checkInDisplay = row.check_in ? `<span class="time-in">${row.check_in}</span>` : '-';
+                const checkOutDisplay = row.check_out ? `<span class="time-out">${row.check_out}</span>` : '<span class="status-onsite">STILL ONSITE</span>';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${row.name}</strong></td>
+                        <td>${dayDisplay}</td>
+                        <td>${row.attendance_date}</td>
+                        <td>${checkInDisplay}</td>
+                        <td>${checkOutDisplay}</td>
+                    </tr>
+                `;
+            });
+        } catch (err) {
+            console.error("Load Error:", err);
+            tbody.innerHTML = '<tr><td colspan="5" style="color:var(--danger); padding: 40px;">⚠️ Connection failed. Please check server status.</td></tr>';
+        }
+    }
+
+    function downloadPDF() {
+        const month = document.getElementById('monthSelect').value;
+        const teacher = document.getElementById('teacherSearch').value.trim();
+        // Triggers the isDownload logic in monthlyReport.js
+        window.location.href = `/monthly-report?download=true&month=${month}&teacher=${encodeURIComponent(teacher)}`;
+    }
+
+    function downloadCSV() {
+        const month = document.getElementById('monthSelect').value;
+        const teacher = document.getElementById('teacherSearch').value.trim();
+        // Triggers the isCSV logic in monthlyReport.js
+        window.location.href = `/monthly-report?format=csv&month=${month}&teacher=${encodeURIComponent(teacher)}`;
+    }
+
+    // Load initial data
+    document.addEventListener('DOMContentLoaded', loadReport);
+</script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartSchool | Secure Access</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --error: #ef4444;
+            --success: #10b981;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background: var(--bg-gradient);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 420px;
+            padding: 48px 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            text-align: center;
+        }
+
+        .brand-icon {
+            width: 64px;
+            height: 64px;
+            background: rgba(79, 70, 229, 0.1);
+            color: var(--primary);
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            margin: 0 auto 24px;
+        }
+
+        .header h2 { font-size: 28px; font-weight: 800; color: var(--text-dark); letter-spacing: -0.5px; }
+        .header p { color: var(--text-muted); margin-top: 8px; font-size: 15px; margin-bottom: 32px; }
+
+        .form-group { position: relative; margin-bottom: 20px; text-align: left; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-dark); margin-bottom: 8px; }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1.5px solid #e2e8f0;
+            font-size: 15px;
+            transition: 0.2s;
+            background: #fcfcfc;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+            background: #fff;
+        }
+
+        .forgot-link {
+            display: block;
+            text-align: right;
+            font-size: 13px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: -12px;
+            margin-bottom: 24px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .login-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        #message {
+            margin-top: 24px;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .footer-note { margin-top: 40px; font-size: 12px; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <div class="brand-icon">
+        <i class="fa-solid fa-graduation-cap"></i>
+    </div>
+    
+    <div class="header">
+        <h2>Welcome Back</h2>
+        <p>Access the SmartSchool Management Terminal</p>
+    </div>
+
+    <form id="loginForm">
+        <div class="form-group">
+            <label>USERNAME</label>
+            <input type="text" id="username" placeholder="Enter your username" required>
+        </div>
+        
+        <div class="form-group">
+            <label>PASSWORD</label>
+            <input type="password" id="password" placeholder="••••••••" required>
+        </div>
+
+        <a href="javascript:void(0)" class="forgot-link" onclick="handleForgot()">Forgot Password?</a>
+
+        <button type="submit" id="loginBtn" class="login-btn">Sign In</button>
+    </form>
+
+    <div id="message"></div>
+
+    <div class="footer-note">
+        &copy; 2026 SmartSchool. Integrated Security System.
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('loginForm');
+    const msg = document.getElementById('message');
+    const btn = document.getElementById('loginBtn');
+
+    function handleForgot() {
+        alert("🔒 Security Policy:\n\nFor security reasons, password resets must be performed by the Super Administrator. Please contact the IT department or your system overseer.");
+    }
+
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
+        
+        // Visual Feedback
+        msg.style.display = 'none';
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Authenticating...';
+
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
+
+        try {
+            const res = await fetch('/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ username, password })
+            });
+
+            const data = await res.json();
+            msg.style.display = 'block';
+
+            if (data.status === 'success') {
+                msg.style.background = '#d1fae5';
+                msg.style.color = '#065f46';
+                msg.innerHTML = '<i class="fa-solid fa-circle-check"></i> Authentication successful.';
+                
+                setTimeout(() => {
+                    const routes = {
+                        'super_admin': '/super-admin.html',
+                        'admin': '/admin.html',
+                        'teacher': '/attendance.html'
+                    };
+                    window.location.href = routes[data.role] || '/attendance.html';
+                }, 1000);
+            } else {
+                btn.disabled = false;
+                btn.textContent = 'Sign In';
+                msg.style.background = '#fee2e2';
+                msg.style.color = '#991b1b';
+                msg.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ' + (data.message || 'Invalid credentials');
+            }
+        } catch (err) {
+            btn.disabled = false;
+            btn.textContent = 'Sign In';
+            msg.style.display = 'block';
+            msg.style.background = '#fef3c7';
+            msg.style.color = '#92400e';
+            msg.textContent = 'Network error. Please verify server connection.';
+        }
+    });
+</script>
+
+</body>
+</html>

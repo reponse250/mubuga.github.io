@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: 'Helvetica', 'Arial', sans-serif; padding: 10px; color: #333; }
+        .header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #2563eb; padding-bottom: 15px; }
+        h2 { color: #2563eb; margin: 0 0 5px 0; font-size: 22px; }
+        .staff-info { color: #64748b; font-size: 14px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: #2563eb; color: white; padding: 12px; border: 1px solid #ddd; font-size: 12px; text-transform: uppercase; }
+        td { padding: 10px; border: 1px solid #ddd; text-align: center; font-size: 11px; }
+        
+        tr:nth-child(even) { background-color: #f8fafc; }
+        .day-col { font-weight: bold; color: #475569; }
+        .check-in { color: #16a34a; font-weight: bold; }
+        .check-out { color: #2563eb; font-weight: bold; }
+        .onsite { color: #94a3b8; font-style: italic; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>Attendance Report</h2>
+        <p class="staff-info"><strong>Staff:</strong> <%= teacher %> | <strong>Generated:</strong> <%= generatedAt %></p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Teacher</th>
+                <th>Weekday</th>
+                <th>Date</th>
+                <th>Check In</th>
+                <th>Check Out</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% data.forEach(row => { %>
+                <tr>
+                    <td><strong><%= row.name %></strong></td>
+                    <td class="day-col"><%= row.day_name %></td>
+                    <td><%= row.attendance_date %></td>
+                    <td class="check-in"><%= row.check_in || '--:--' %></td>
+                    <td class="<%= row.check_out ? 'check-out' : 'onsite' %>">
+                        <%= row.check_out || 'Still Onsite' %>
+                    </td>
+                </tr>
+            <% }); %>
+        </tbody>
+    </table>
+</body>
+</html>

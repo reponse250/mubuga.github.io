@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartSchool | Super Admin Terminal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-body: #f1f5f9;
+            --sidebar: #0f172a;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-body); color: var(--text-main); display: flex; min-height: 100vh; }
+
+        /* Sidebar */
+        nav { width: 280px; background: var(--sidebar); color: #fff; position: fixed; height: 100vh; display: flex; flex-direction: column; z-index: 100; }
+        .nav-brand { padding: 40px 24px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .nav-brand h1 { font-size: 22px; font-weight: 800; }
+        .nav-brand span { color: var(--primary); }
+        .nav-menu { padding: 24px 12px; flex-grow: 1; }
+        .nav-menu a { display: flex; align-items: center; padding: 12px 16px; color: #94a3b8; text-decoration: none; border-radius: 8px; margin-bottom: 4px; transition: 0.2s; }
+        .nav-menu a:hover, .nav-menu a.active { background: rgba(255,255,255,0.08); color: #fff; }
+        .nav-menu i { margin-right: 12px; width: 20px; text-align: center; }
+
+        /* Main Content */
+        main { margin-left: 280px; flex-grow: 1; padding: 48px; width: calc(100% - 280px); }
+        .page-header { margin-bottom: 40px; }
+        .dashboard-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 32px; }
+
+        /* Cards & Forms */
+        .card { background: var(--card-bg); border-radius: 16px; border: 1px solid var(--border); padding: 32px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .card-title { font-size: 18px; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+        .form-stack { display: flex; flex-direction: column; gap: 16px; }
+        .field-group { display: flex; flex-direction: column; gap: 6px; }
+        .field-group label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+        input, select { padding: 12px; border-radius: 8px; border: 1px solid var(--border); outline: none; }
+        input:focus { border-color: var(--primary); }
+
+        /* Table */
+        .table-container { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8fafc; padding: 16px; text-align: left; font-size: 12px; color: var(--text-muted); text-transform: uppercase; }
+        td { padding: 16px; border-top: 1px solid var(--border); font-size: 14px; }
+
+        /* Badges & Buttons */
+        .role-badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+        .role-super_admin { background: #fee2e2; color: #991b1b; }
+        .role-admin { background: #e0e7ff; color: #4338ca; }
+        .role-teacher { background: #d1fae5; color: #065f46; }
+        
+        .btn-action { padding: 12px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; transition: 0.2s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-mini { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; font-size: 12px; }
+        .btn-mini.delete:hover { background: #fee2e2; color: #ef4444; border-color: #ef4444; }
+
+        #msg-box { margin-top: 15px; padding: 12px; border-radius: 8px; display: none; font-size: 14px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-brand"><h1>Smart<span>School</span></h1></div>
+    <div class="nav-menu">
+        <a href="#" class="active"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="report.html"><i class="fa-solid fa-file-invoice"></i> Attendance</a>
+        <a href="teachers.html"><i class="fa-solid fa-users"></i> Teachers</a>
+    </div>
+    <div class="nav-footer" style="padding: 20px;">
+       <a href="index.html"> <button style="width:100%; padding:10px; background:#ef444422; color:#ef4444; border:1px solid #ef444444; border-radius:8px; cursor:pointer;">Logout</button></a>
+    </div>
+</nav>
+
+<main>
+    <header class="page-header">
+        <h2>Super Admin Terminal</h2>
+        <p>System User Management & Access Control</p>
+    </header>
+
+    <div class="dashboard-grid">
+        <section class="card">
+            <h3 class="card-title"><i class="fa-solid fa-user-plus"></i> Register User</h3>
+            <form id="createUserForm" class="form-stack">
+                <div class="field-group"><label>FULL NAME</label><input type="text" id="name" required></div>
+                <div class="field-group"><label>USERNAME</label><input type="text" id="username" required></div>
+                <div class="field-group"><label>PASSWORD</label><input type="password" id="password" required minlength="6"></div>
+                <div class="field-group">
+                    <label>ROLE</label>
+                    <select id="role">
+                        <option value="teacher">Teacher</option>
+                        <option value="admin">Admin</option>
+                        <option value="super_admin">Super Admin</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-action btn-primary">Create Account</button>
+                <div id="msg-box"></div>
+            </form>
+        </section>
+
+        <section class="card">
+            <h3 class="card-title"><i class="fa-solid fa-users-gear"></i> Active Directory</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody">
+                        <tr><td colspan="4" style="text-align:center;">Syncing with database...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script>
+    const userForm = document.getElementById('createUserForm');
+    const msgBox = document.getElementById('msg-box');
+
+    // 1. LOAD USERS (Corrected to handle raw array)
+    async function loadUsers() {
+        const tbody = document.getElementById('userTableBody');
+        try {
+            const res = await fetch('/users');
+            const users = await res.json();
+            
+            if (Array.isArray(users)) {
+                tbody.innerHTML = users.map(u => `
+                    <tr>
+                        <td><strong>${u.name}</strong></td>
+                        <td><code>${u.username}</code></td>
+                        <td><span class="role-badge role-${u.role}">${u.role.replace('_', ' ')}</span></td>
+                        <td>
+                            <button onclick="resetPassword(${u.id}, '${u.name}')" class="btn-mini"><i class="fa-solid fa-key"></i></button>
+                            <button onclick="deleteUser(${u.id}, '${u.name}')" class="btn-mini delete"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        } catch (err) {
+            tbody.innerHTML = '<tr><td colspan="4" style="color:red; text-align:center;">Failed to connect to server.</td></tr>';
+        }
+    }
+
+    // 2. CREATE USER
+    userForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+            name: document.getElementById('name').value,
+            username: document.getElementById('username').value,
+            password: document.getElementById('password').value,
+            role: document.getElementById('role').value
+        };
+
+        try {
+            const res = await fetch('/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            
+            msgBox.style.display = 'block';
+            msgBox.textContent = data.message;
+            msgBox.style.background = data.status === 'success' ? '#d1fae5' : '#fee2e2';
+            
+            if(data.status === 'success') {
+                userForm.reset();
+                loadUsers();
+            }
+        } catch (err) { alert("Error creating user"); }
+    });
+
+    // 3. RESET PASSWORD
+    window.resetPassword = async (id, name) => {
+        const newPass = prompt(`New password for ${name}:`);
+        if (!newPass || newPass.length < 6) return alert("Password must be 6+ chars");
+
+        const res = await fetch(`/users/reset-password/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ newPassword: newPass })
+        });
+        const data = await res.json();
+        alert(data.message);
+    };
+
+    // 4. DELETE USER
+    window.deleteUser = async (id, name) => {
+        if (!confirm(`Delete ${name}?`)) return;
+        const res = await fetch(`/users/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if(data.status === 'success') loadUsers();
+        else alert(data.message);
+    };
+
+    async function handleLogout() {
+        await fetch('/logout', { method: 'POST' });
+        window.location.href = '/login.html';
+    }
+
+    loadUsers();
+</script>
+</body>
+</html>
